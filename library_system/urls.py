@@ -12,4 +12,5 @@ router.register(r'loans', views.LoanViewSet)
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),
+    path('api/backlinks/', views.BacklinkGraphView.as_view(), name='backlinks'),
 ]

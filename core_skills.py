@@ -12,3 +12,28 @@ employees = [
     {"dept": "eng", "name": "Bob"},
     {"dept": "sales", "name": "Carol"},
 ]
+
+def flatten_dict(d, parent_key="", sep="."):
+    flat = {}
+    for key, value in d.items():
+        new_key = f"{parent_key}{sep}{key}" if parent_key else key
+        if isinstance(value,dict):
+            flat.update(flatten_dict(value, new_key, sep=sep))
+        else:
+            flat[new_key] = value
+    return flat
+
+flattened_dict = flatten_dict(nested_dict)
+
+
+deduplicated_list = list(dict.fromkeys(duplicated_list))
+
+grouped_employees = defaultdict(list)
+for employee in employees:
+    grouped_employees[employee["dept"]].append(employee["name"])
+    
+grouped_employees = dict(grouped_employees)
+
+print(flattened_dict)
+print(deduplicated_list)
+print(grouped_employees)

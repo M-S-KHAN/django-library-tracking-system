@@ -20,7 +20,8 @@ class BookSerializer(serializers.ModelSerializer):
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = '__all__'
+        fields = [ "id", "username", "email"]
+        read_only_fields = ["id", "username", "email"]
 
 class MemberSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
@@ -44,4 +45,5 @@ class LoanSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Loan
-        fields = ['id', 'book', 'book_id', 'member', 'member_id', 'loan_date', 'return_date', 'is_returned']
+        fields = ['id', 'book', 'book_id', 'member', 'member_id', 'loan_date', 'return_date', 'is_returned', 'loan_date', 'return_date']
+        reed_only_fields = ['load_date', 'due_date', 'return_date', 'is_returned']

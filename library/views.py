@@ -1,10 +1,14 @@
+import json
+import os
+
 from rest_framework import viewsets, status
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from .models import Author, Book, Member, Loan
 from .serializers import AuthorSerializer, BookSerializer, MemberSerializer, LoanSerializer
 from rest_framework.decorators import action
 from django.utils import timezone
-from .tasks import send_loan_notification
+from .tasks import send_loan_notification, build_backlink_graph, DEFAULT_GRAPH_PATH
 
 class AuthorViewSet(viewsets.ModelViewSet):
     queryset = Author.objects.all()
@@ -52,3 +56,20 @@ class MemberViewSet(viewsets.ModelViewSet):
 class LoanViewSet(viewsets.ModelViewSet):
     queryset = Loan.objects.all()
     serializer_class = LoanSerializer
+
+
+class BacklinkGraphView(APIView):
+    def get(self, request):
+        rebuild = request.query_params.get('rebuild') in ('1', 'true', 'yes')
+        path = DEFAULT_GRAPH_PATH
+        if rebuild or not os.path.exists(path):
+            try:
+                build_backlink_graph()
+            except FileNotFoundError as e:
+                return Response({'error': str(e)}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+        except (OSError, json.JSONDecodeError) as e:
+            return Response({'error': f'Failed to read graph: {e}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        return Response(data, status=status.HTTP_200_OK)
